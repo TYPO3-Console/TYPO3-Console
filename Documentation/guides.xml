@@ -14,8 +14,8 @@
              typo3-core-preferred="stable"
   />
   <project title="TYPO3 Console"
-           release="9.0.0"
-           version="9.0.0"
+           release="9.0.2"
+           version="9.0.2"
            copyright="since 2014 by Helmut Hummel &amp; Contributors"
   />
 </guides>

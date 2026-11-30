@@ -132,7 +132,7 @@
                 "partOfMinimalUsableSystem": true
             },
             "extension-key": "typo3_console",
-            "version": "9.0.0",
+            "version": "9.0.2",
             "providesPackages": {
                 "symfony/console": "Resources/Private/ExtensionArtifacts/Libraries/",
                 "helhum/config-loader": ""
