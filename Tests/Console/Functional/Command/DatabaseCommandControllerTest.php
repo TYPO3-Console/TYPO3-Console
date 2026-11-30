@@ -15,6 +15,8 @@ namespace Helhum\Typo3Console\Tests\Functional\Command;
  */
 
 use Helhum\Typo3Console\Mvc\Cli\FailedSubProcessCommandException;
+use Helhum\Typo3Console\Mvc\Cli\SubProcessException;
+use TYPO3\CMS\Core\Database\Schema\Exception\InvalidIndexDefinitionException;
 
 class DatabaseCommandControllerTest extends AbstractCommandTest
 {
@@ -138,6 +140,29 @@ class DatabaseCommandControllerTest extends AbstractCommandTest
         $this->assertStringContainsString('The following errors occurred:', $output);
         $this->assertStringContainsString('SQL Statement', $output);
         self::removeFixtureExtensionCode('ext_broken_sql');
+    }
+
+    /**
+     * @test
+     */
+    public function schemaUpdateRejectsIndexesOnMissingColumns()
+    {
+        if (!class_exists(InvalidIndexDefinitionException::class)) {
+            $this->markTestSkipped('This TYPO3 version does not validate index column definitions');
+        }
+        self::installFixtureExtensionCode('ext_invalid_index');
+        try {
+            $this->commandDispatcher->executeCommand('database:updateschema', ['*', '--verbose']);
+        } catch (FailedSubProcessCommandException $exception) {
+            $previousException = $exception->getPrevious();
+            $this->assertInstanceOf(SubProcessException::class, $previousException);
+            $this->assertSame(InvalidIndexDefinitionException::class, $previousException->getPreviousExceptionClass());
+
+            return;
+        } finally {
+            self::removeFixtureExtensionCode('ext_invalid_index');
+        }
+        $this->fail('Expected an InvalidIndexDefinitionException for an index on a missing column');
     }
 
     /**
